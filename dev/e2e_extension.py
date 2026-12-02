@@ -169,6 +169,51 @@ def main():
             assert got.get("ok") and got["report"] == want, f"{f.name}: built-in differs from Python"
         print(f"Built-in reports identical to Python for all {len(list(SAMPLES.glob('*.eml')))} samples")
 
+        # 2b. QR codes: the worker reads the code from the picture in the email.
+        def raw_of(name):
+            return (SAMPLES / name).read_bytes().decode("utf-8", errors="replace")
+        prep = sw.evaluate("async (raw) => builtinAsk({ type: 'prepare', raw })", raw_of("sample_qr_phish.eml"))
+        assert prep.get("ok"), prep
+        assert prep["qr_codes"] == ["https://login.microsoftonline.com.secure-verify.example/auth?u=you"], prep
+        assert "images" not in prep  # pictures stay inside the worker
+        ticket = sw.evaluate("async (raw) => builtinAsk({ type: 'prepare', raw })", raw_of("sample_ticket_qr.eml"))
+        assert ticket["qr_codes"] == ["TICKET-2026-1206-A14-7F3K9"], ticket
+        full = sw.evaluate("async (raw) => builtinAnalyze(raw)", raw_of("sample_qr_phish.eml"))
+        qr_checks = {(f["check"], f["severity"]) for c in full["report"]["categories"]
+                     if c["name"] == "QR codes" for f in c["findings"]}
+        assert ("QR login scam", "high") in qr_checks and ("QR code link", "high") in qr_checks, qr_checks
+        print(f"QR reader: decoded the scam link and the ticket code; QR findings {sorted(qr_checks)}")
+
+        # 2c. Sender memory: learn a normal sender, then catch the same name from a new address.
+        def mail(sender, subject, body, mid):
+            return (f"From: {sender}\r\nTo: you@example.com\r\nSubject: {subject}\r\n"
+                    f"Message-ID: <{mid}@mail.example>\r\nAuthentication-Results: mx.example; spf=pass; "
+                    f"dkim=pass; dmarc=pass\r\nContent-Type: text/plain\r\n\r\n{body}\r\n")
+        sw.evaluate("async () => { await memory.forget(); await chrome.storage.local.set({ memoryEnabled: true }); }")
+        for i in range(2):
+            r = sw.evaluate("async (raw) => builtinAnalyze(raw)",
+                            mail('"Dana Smith" <dana.smith@company.example>', "Lunch?",
+                                 "Want to grab lunch on Friday?", f"dana{i}"))
+            assert r["report"]["verdict"] == "Low risk", r["report"]["verdict"]
+        sw.evaluate("() => new Promise((r) => setTimeout(r, 300))")
+        stored = sw.evaluate("async () => JSON.stringify(await chrome.storage.local.get('senderMemory'))")
+        assert "dana" not in stored.lower() and "company.example" not in stored, "memory must hold fingerprints only"
+        known = sw.evaluate("async (raw) => builtinAnalyze(raw)",
+                            mail('"Dana Smith" <dana.smith@company.example>', "Notes", "Notes attached.", "dana9"))
+        imposter = sw.evaluate("async (raw) => builtinAnalyze(raw)",
+                               mail('"Dana Smith" <dana.smith.office@freemail.example>', "Quick favor",
+                                    "Are you free? I need you to buy 3 gift cards for a client and send me "
+                                    "the codes. Keep this between us.", "fake1"))
+        def mem_findings(r):
+            return [f["check"] for c in r["report"]["categories"] if c["name"] == "Sender memory"
+                    for f in c["findings"]]
+        assert mem_findings(known) == [], mem_findings(known)
+        assert mem_findings(imposter) == ["New address for a known name"], mem_findings(imposter)
+        assert imposter["report"]["verdict"] == "Likely phishing"
+        learned_after = sw.evaluate("async () => memory.count()")
+        print(f"Sender memory: learned {learned_after} sender(s) as fingerprints; "
+              f"same name from a new address flagged ({imposter['report']['verdict']})")
+
         sw.evaluate(SPY)
         page = ctx.new_page()
         page.goto("https://mail.google.com/mail/u/0/#inbox")
@@ -211,6 +256,13 @@ def main():
         popup.screenshot(path=str(SHOTS / "popup.png"))
         print("Popup says detector is:", popup.text_content("#status"))
         assert "ready" in popup.text_content("#status")
+        info = popup.text_content("#memoryInfo")
+        print("Popup sender memory:", info)
+        assert "Knows" in info and popup.is_checked("#memoryToggle")
+        popup.click("#memoryForget")
+        popup.wait_for_timeout(500)
+        assert sw.evaluate("async () => memory.count()") == 0
+        print("Popup 'Forget remembered senders' erased the memory")
 
         # 7. Turn auto-scan off: a new email should NOT be scanned
         popup.click("#auto")

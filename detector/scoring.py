@@ -22,11 +22,15 @@ The verdict wording is careful on purpose. "Likely phishing" is not
 
 from dataclasses import dataclass, field
 
+from detector.ai_tricks import analyze_ai_tricks
 from detector.attachments import analyze_attachments
+from detector.callback import analyze_callback
 from detector.headers import analyze_headers
 from detector.html_tricks import analyze_html
 from detector.language import analyze_language
 from detector.ml import analyze_ml
+from detector.qr import analyze_qr
+from detector.sender_memory import analyze_sender_memory
 from detector.sender import analyze_sender
 from detector.urls import analyze_urls
 
@@ -105,8 +109,16 @@ def top_reasons(by_category, limit=3):
     return everything[:limit]
 
 
-def analyze_email(email):
-    """Run every check on a ParsedEmail and return one Report."""
+def analyze_email(email, context=None):
+    """
+    Run every check on a ParsedEmail and return one Report.
+
+    context (optional) carries facts the extension gathered outside Python:
+      "qr_codes":      text decoded from QR code images in the email
+      "sender_memory": what this computer remembers about the sender
+    Without it, those two checks simply report nothing.
+    """
+    context = context if isinstance(context, dict) else {}
     auth, header_findings = analyze_headers(email)
 
     by_category = {
@@ -116,6 +128,10 @@ def analyze_email(email):
         "Attachments": analyze_attachments(email),
         "HTML tricks": analyze_html(email),
         "Wording": analyze_language(email),
+        "AI tricks": analyze_ai_tricks(email),
+        "Phone scam": analyze_callback(email),
+        "QR codes": analyze_qr(email, context.get("qr_codes")),
+        "Sender memory": analyze_sender_memory(email, context.get("sender_memory")),
         "ML model": analyze_ml(email),
     }
 

@@ -356,3 +356,24 @@ def analyze_html(email):
         pass  # badly broken HTML: report what we managed to read
 
     return _form_findings(walker) + _hidden_findings(walker, bulk=bool(email.list_unsubscribe))
+
+
+def text_layers(email):
+    """
+    The HTML body's text in two layers: (what the reader sees, what is hidden).
+    Other checks use this, for example to look for instructions hidden from
+    the reader but still read by AI tools.
+    """
+    html_body = email.html_body or ""
+    if not html_body.strip():
+        return "", ""
+    walker = _Walker()
+    try:
+        walker.feed(html_body[:MAX_HTML])
+        walker.close()
+    except Exception:
+        pass
+    visible = "".join(t for t, h in walker.segments if not h)
+    hidden = " ".join(t for t, h in walker.segments if h)
+    return visible, hidden
+

@@ -1,9 +1,10 @@
 """
 Build the extension's built-in detector.
 
-Copies two things into extension/:
+Copies three things into extension/:
 1. Our Python detector (detector/*.py + the model) -> extension/py/
 2. Pyodide, which runs Python inside Chrome      -> extension/pyodide/
+3. jsQR, a small QR code reader                  -> extension/vendor/jsqr/
 
 Run this after changing anything in detector/:
     python3 dev/build_extension.py
@@ -27,6 +28,9 @@ DETECTOR = ROOT / "detector"
 EXT = ROOT / "extension"
 PY_OUT = EXT / "py"
 PYODIDE_OUT = EXT / "pyodide"
+
+JSQR_OUT = EXT / "vendor" / "jsqr"
+JSQR_VERSION = "1.4.0"
 
 PYODIDE_VERSION = "314.0.8"
 # Only the files needed to run plain Python. No extra packages.
@@ -89,7 +93,31 @@ def fetch_pyodide():
     print(f"Pyodide copied to {PYODIDE_OUT.relative_to(ROOT)}/")
 
 
+def fetch_jsqr():
+    """jsQR (Apache-2.0) reads QR codes from pictures. Copied unchanged from npm."""
+    meta = JSQR_OUT / "VERSION"
+    if meta.is_file() and meta.read_text().strip() == JSQR_VERSION and (JSQR_OUT / "jsQR.js").is_file():
+        print(f"jsQR {JSQR_VERSION} already in place.")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        print(f"Downloading jsQR {JSQR_VERSION} from npm...")
+        subprocess.run(["npm", "pack", f"jsqr@{JSQR_VERSION}", "--silent"],
+                       cwd=tmp, check=True, capture_output=True)
+        tgz = next(Path(tmp).glob("jsqr-*.tgz"))
+        with tarfile.open(tgz) as tar:
+            tar.extractall(tmp, filter="data")
+        pkg = Path(tmp) / "package"
+        if JSQR_OUT.exists():
+            shutil.rmtree(JSQR_OUT)
+        JSQR_OUT.mkdir(parents=True)
+        shutil.copy2(pkg / "dist" / "jsQR.js", JSQR_OUT / "jsQR.js")
+        shutil.copy2(pkg / "LICENSE", JSQR_OUT / "LICENSE")
+    meta.write_text(JSQR_VERSION + "\n")
+    print(f"jsQR copied to {JSQR_OUT.relative_to(ROOT)}/")
+
+
 if __name__ == "__main__":
     copy_detector()
     if "--skip-pyodide" not in sys.argv:
         fetch_pyodide()
+        fetch_jsqr()

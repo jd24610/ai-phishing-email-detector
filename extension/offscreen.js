@@ -35,8 +35,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     ask({ type: "status" }).then(sendResponse);
     return true;
   }
+  if (msg.type === "prepare" && typeof msg.raw === "string") {
+    ask({ type: "prepare", raw: msg.raw }).then(sendResponse);
+    return true;
+  }
   if (msg.type === "analyze" && typeof msg.raw === "string") {
-    ask({ type: "analyze", raw: msg.raw }).then(sendResponse);
+    const context = typeof msg.context === "string" ? msg.context : null;
+    ask({ type: "analyze", raw: msg.raw, context }).then(sendResponse);
     return true;
   }
 });

@@ -24,3 +24,6 @@ small { color: #5d6878; font-size: 12px; }
 
 /* .row sets display:flex, which would override the hidden attribute. */
 [hidden] { display: none !important; }
+.memory { margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid #e2e6ec; }
+.btn.link { background: none; color: #b3261e; padding: 2px 0; text-align: left; width: auto; font-size: 12px; }
+.btn.link:hover { text-decoration: underline; }

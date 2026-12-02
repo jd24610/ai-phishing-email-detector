@@ -1,0 +1,15 @@
+From: "Security Weekly" <news@secweekly.example>
+To: you@example.com
+Subject: This week: prompt injection in email
+Date: Tue, 01 Dec 2026 09:14:00 -0500
+Message-ID: <179624743416.383.1400863429162289890@mail.example>
+Authentication-Results: mx.example; spf=pass smtp.mailfrom=secweekly.example;
+ dkim=pass header.d=secweekly.example; dmarc=pass
+ header.from=secweekly.example
+List-Unsubscribe: <https://secweekly.example/unsub>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+This week researchers showed emails that tell AI assistants to 'ignore previo=
+us instructions'. Read more at https://secweekly.example/ai

@@ -4,12 +4,20 @@
   "sha256": "21e9afdcef8bec86dc114c63a0aa79687682df7ddce1026673ae23c51bb61da0"
  },
  {
+  "path": "detector/ai_tricks.py",
+  "sha256": "f2a10251a2e357b8d636d733ac764661bf7855984e7c54c6dd2f1fad8be944f6"
+ },
+ {
   "path": "detector/attachments.py",
   "sha256": "5ceb5aa53af1f7036e7bdfd205bc528b5f733320dbb1dcd60a5c5b9955a76ff6"
  },
  {
   "path": "detector/brands.py",
   "sha256": "c112f3f4fe1e133eb605510887b62aa1ae7b234b68a5d3e207f72efcf183223a"
+ },
+ {
+  "path": "detector/callback.py",
+  "sha256": "13b949219e9e25053680127b0abe61ee7bdcc10f480c632a573da1e9f4c2338e"
  },
  {
   "path": "detector/data/public_suffix_list.dat",
@@ -25,7 +33,7 @@
  },
  {
   "path": "detector/html_tricks.py",
-  "sha256": "cd4080cd8f4bb71536b087728db32e00f1b5b9f40e8cf4ded23e077bb9f88ea4"
+  "sha256": "98fadee644bd344050f68cf11203a5a70b3a6b867d7e4bdbac0c6ed8e77862b8"
  },
  {
   "path": "detector/language.py",
@@ -44,16 +52,24 @@
   "sha256": "874d74f8d338a8437f807a20408cd4140b0aecb823bf66f0d39c55b367369e9d"
  },
  {
+  "path": "detector/qr.py",
+  "sha256": "148f030321dafb2506c24e7a5f044e1c1c288058226291d5d7282b5babdb056a"
+ },
+ {
   "path": "detector/report.py",
-  "sha256": "377723c14c6ceac15203982ae3f6ef0250a84ac32bac8351cbae76823a9a52ad"
+  "sha256": "0e388da72aef64195ea217ff1d6b9890ba0fe6ba6c3faa2b2a24a4902f705e24"
  },
  {
   "path": "detector/scoring.py",
-  "sha256": "9077c5016f9ad33426258f974233ac5aad8baee0fa5a7c54064979925147a467"
+  "sha256": "d99a367ce3967043ac6bc619f17e5c83fcd91daf2c28838ae13e583905443224"
  },
  {
   "path": "detector/sender.py",
   "sha256": "2c25d99d575cdbc44c41cc9b1d56b987a8cdbed8ca8fc5762a8404610a1d4b6f"
+ },
+ {
+  "path": "detector/sender_memory.py",
+  "sha256": "b3c27e0756ff1e1a2b733ae1a1057409fdef47c8ec0414248f33d7a17594a4f0"
  },
  {
   "path": "detector/suffixes.py",

@@ -1,6 +1,6 @@
 # Privacy Policy: Phishing Email Detector
 
-Effective: December 1, 2026
+Effective: December 2, 2026
 
 This policy covers the Phishing Email Detector Chrome extension and the open-source project it comes from (https://github.com/jd24610/ai-phishing-email-detector).
 
@@ -32,15 +32,22 @@ If you turn on **Ask AI**, you can ask questions about a scan, like "Why was thi
 - The model download: the first time you turn Ask AI on, Chrome itself downloads its AI model from Google. That download is Chrome's, and the extension doesn't send any of your email data with it.
 - The AI only explains. It can't change the verdict, and it can't click, send, or change anything.
 
+## QR codes
+
+If an email contains pictures (attached or embedded in the email), the extension looks for QR codes in them, using a QR reader that ships with the extension. This happens on your computer. Pictures that the email loads from the internet are never downloaded, because downloading them would tell the sender you opened the email.
+
 ## What the extension stores
 
-The extension saves three settings in Chrome's local extension storage:
+The extension saves four settings in Chrome's local extension storage:
 
 - whether automatic scanning is on or off
 - whether you use the built-in detector or the optional local server
 - whether Ask AI is turned on
+- whether sender memory is turned on
 
-It doesn't store your emails, the results of scans, your questions, the AI's answers, or any personal information. Scan results are kept in memory only while the Gmail tab is open, so the same email isn't checked twice.
+**Sender memory (on by default, you can turn it off).** To warn you when a name you know suddenly writes from a new address, the extension remembers which sender names and addresses it has seen in emails that scored "Low risk". It does not store the names or addresses themselves. It stores one-way fingerprints (salted SHA-256 hashes), made with a random value created on your computer, plus a count and a date for each sender. These stay in Chrome's local storage on your computer and are never sent anywhere. The popup shows how many senders it knows, and the "Forget remembered senders" button erases all of it.
+
+It doesn't store your emails, the results of scans, your questions, the AI's answers, or any other personal information. Scan results are kept in memory only while the Gmail tab is open, so the same email isn't checked twice.
 
 ## What the extension does not do
 
@@ -55,7 +62,7 @@ It doesn't store your emails, the results of scans, your questions, the AI's ans
 | Permission | Why |
 |---|---|
 | Access to `mail.google.com` | To read the email you open and show the warning banner |
-| `storage` | To remember your three settings |
+| `storage` | To remember your four settings and, if sender memory is on, the sender fingerprints |
 | `offscreen` | To run the built-in detector in a background page, so Gmail doesn't slow down |
 | Optional access to `127.0.0.1:8765` | Only if you turn on local server mode |
 

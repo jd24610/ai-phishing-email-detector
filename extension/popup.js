@@ -1,4 +1,5 @@
-// Popup: detector status, the auto-scan switch, and (advanced) local server mode.
+// Popup: detector status, the auto-scan switch, sender memory, Ask AI,
+// and (advanced) local server mode.
 
 const statusEl = document.getElementById("status");
 const help = document.getElementById("help");
@@ -114,3 +115,39 @@ aiToggle.addEventListener("change", async () => {
 });
 
 refreshAi();
+
+// ---------- Sender memory ----------
+
+const memoryToggle = document.getElementById("memoryToggle");
+const memoryInfo = document.getElementById("memoryInfo");
+const memoryForget = document.getElementById("memoryForget");
+
+function refreshMemory() {
+  chrome.storage.local.get({ memoryEnabled: true }, ({ memoryEnabled }) => {
+    memoryToggle.checked = memoryEnabled;
+    chrome.runtime.sendMessage({ type: "memory-count" }, (res) => {
+      const count = res?.count || 0;
+      memoryForget.hidden = count === 0;
+      memoryInfo.textContent = !memoryEnabled
+        ? "Off. Nothing new is remembered."
+        : count === 0
+          ? "Warns when a known name writes from a new address."
+          : `Knows ${count} sender${count === 1 ? "" : "s"}. Stored as fingerprints on this computer only.`;
+    });
+  });
+}
+
+memoryToggle.addEventListener("change", async () => {
+  await chrome.storage.local.set({ memoryEnabled: memoryToggle.checked });
+  refreshMemory();
+});
+
+memoryForget.addEventListener("click", () => {
+  memoryForget.disabled = true;
+  chrome.runtime.sendMessage({ type: "memory-forget" }, () => {
+    memoryForget.disabled = false;
+    refreshMemory();
+  });
+});
+
+refreshMemory();

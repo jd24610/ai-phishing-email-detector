@@ -1,0 +1,25 @@
+From: "Norton Billing" <billing.dept.2271@freemail.example>
+To: you@example.com
+Subject: Invoice #NRT-88214: Your subscription has renewed
+Date: Tue, 01 Dec 2026 09:14:00 -0500
+Message-ID: <179624743413.383.1432173151475492349@mail.example>
+Authentication-Results: mx.example; spf=pass smtp.mailfrom=freemail.example;
+ dkim=pass header.d=freemail.example; dmarc=pass header.from=freemail.example
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Dear Customer,
+
+Thank you for your purchase. Your Norton 360 Total Protection subscription ha=
+s been renewed automatically.
+
+Invoice number: NRT-88214
+Amount charged: $399.99
+Payment method: Card on file
+
+If you did not authorize this charge or wish to cancel, please call our billi=
+ng team immediately at +1 (888) 555-0147 within 24 hours for a full refund.
+
+Thank you,
+Billing Department

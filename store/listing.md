@@ -36,6 +36,12 @@ It looks at the things scammers rely on:
 - Hidden HTML tricks: login forms built into the email and invisible text
 - Wording: gift card requests, "keep this between us," fake urgency, threats, and requests for passwords
 
+WHAT OTHER DETECTORS MISS
+- AI tricks: hidden text that tells AI assistants like Gemini or Copilot to show you a fake security alert when you ask for a summary
+- "Call this number" scams: fake renewals and invoices with a phone number instead of a link
+- QR code scams: reads QR codes in the email's pictures, on your computer, and checks where they really go
+- Sender memory: warns when a name you know (like a coworker or family member) suddenly writes from a new address. It stores only scrambled fingerprints, on your computer, and you can turn it off or erase it any time
+
 ASK AI (OPTIONAL)
 Want it explained? Turn on Ask AI and ask questions like "Why was this flagged?" or "What should I do?". It uses Chrome's built-in AI, which runs on your own computer, so it's free and private. It only explains the scan and never changes the verdict. Needs a computer that can run Chrome's built-in AI.
 
@@ -61,7 +67,7 @@ Warn Gmail users about likely phishing emails by checking each email they open, 
 Needed to find the email the user has opened, read its raw source (the same content as Gmail's "Show original"), and show the warning banner above it. The extension runs on no other sites.
 
 **storage**
-Saves three settings: whether automatic scanning is on, whether the built-in detector or the optional local server is used, and whether the optional Ask AI feature is on. No email content is stored.
+Saves four settings (automatic scanning, built-in detector or optional local server, Ask AI on/off, sender memory on/off). If sender memory is on, it also saves salted SHA-256 fingerprints of sender names and addresses from emails that scored Low risk, with a count and date, so it can warn when a known name writes from a new address. These never leave the computer, contain no readable names or addresses, and can be erased from the popup. No email content is stored.
 
 **offscreen**
 The phishing detector is Python code compiled to WebAssembly (Pyodide), bundled with the extension. Manifest V3 service workers can't run it, so it runs in a Web Worker inside an offscreen document. This keeps the work off the Gmail page so Gmail stays fast.

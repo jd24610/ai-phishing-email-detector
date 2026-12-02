@@ -1,0 +1,33 @@
+From: "City Theater" <tickets@citytheater.example>
+To: you@example.com
+Subject: Your tickets for Saturday
+Date: Tue, 01 Dec 2026 09:14:00 -0500
+Message-ID: <179624743415.383.4095846990427929066@mail.example>
+Authentication-Results: mx.example; spf=pass
+ smtp.mailfrom=citytheater.example; dkim=pass header.d=citytheater.example;
+ dmarc=pass header.from=citytheater.example
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============3433090049531612420=="
+
+--===============3433090049531612420==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Show this QR code at the door. Enjoy the show!
+
+--===============3433090049531612420==
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="ticket.png"
+MIME-Version: 1.0
+
+iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABgklEQVR4Xu1Z0YrDMAyLx/3/L/uQ
+ZHdLGUsf7uFWxVAoJRSsyrLsRo5FPFYH9olTbMTm2HjcF48fpBbKLyMjx+BVT4abOhCPQVENAAI4
+YmQ/scOjaj9CjAjAIXTqibM6iCEFSIezWmaAIfdVy/W3lX5ILiijkA5UzOHT1u+40wnh0ZRgh6F+
+PElyp2zXuUg8KwBCA2KqHyJDtdmuHZFDdXMB0zXqX3YCaWckpINejDetIV+Wy8e4mAv4oL4CL4Yr
+chj7jwzAwGarKmGhpMrmIqZ/8V3+wTvKjNbIUp0lWTMExw0Pfn1WB+QjcA+iiCbsPY78ICbFiS6Z
+tmleeHS2sGE12IIaoEs5Ey88nvuPY9iXO0XNkCNeeJz8qezH4c/89HTaj8mYlcL2SOfFD2WbCBVI
++TKZeL96qXlfXoPtVmZV+0M/PKZqIEU4xoAylnpa/HiZ+Gvo5yrVjx/zfkxzrgxr7QHM9HTaj5Xn
+kIL0Xxiv/jL5j7fhhcfOdo6Nx8bjU/wCXUqNDPH7qXcAAAAASUVORK5CYII=
+
+--===============3433090049531612420==--

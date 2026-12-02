@@ -1,0 +1,59 @@
+From: "Microsoft 365 Admin" <no-reply@outlook-support.example>
+To: you@example.com
+Subject: Action required: your password expires today
+Date: Tue, 01 Dec 2026 09:14:00 -0500
+Message-ID: <179624743413.383.6447457228485509480@mail.example>
+Authentication-Results: mx.example; spf=softfail smtp.mailfrom=mailer.example;
+ dkim=none; dmarc=fail header.from=outlook-support.example
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============7804001705932459908=="
+
+--===============7804001705932459908==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Your Microsoft 365 password expires today. Scan the QR code with your phone t=
+o verify your account.
+
+--===============7804001705932459908==
+MIME-Version: 1.0
+Content-Type: multipart/related;
+ boundary="===============4879010215859730768=="
+
+--===============4879010215859730768==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<html><body><p>Dear user,</p>
+<p>Your Microsoft 365 password expires today. To keep your account, scan the =
+QR code below with your phone and verify your account.</p>
+<p><img src=3D"cid:qr1" alt=3D"QR code" width=3D"200"></p><p>IT Service Desk<=
+/p></body></html>
+
+--===============4879010215859730768==
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-ID: <qr1>
+MIME-Version: 1.0
+Content-Disposition: inline
+
+iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoAQAAAABSnlx4AAAC+ElEQVR4Xu1bAW7jMAyzDvf/L/sg
+krJbpL2LG2+4IdQwIEuyrqUZipK86G0hfi3c23z3izCCxzAmxuRMmCfH+J2ngud7awE5j9bzXG/R
+A0e6agQvP2nAO5EG6oQ2Me44x2RaV433dbz1zEcA6mS4oCevxXdeNd7b8FZEJ9xDREpMFFbkY1zC
+RJoSvUfrMSXGeL+NNbyp3xJq8Lq31iPRFubjqvVkg54Qb8lzKknAlPArQR9Z1Hhvw7tq+gSXCl7W
+EKDPv7P27PjuN2oPDgflOnrSmgqe5/LK+DUjuCVfJoMT55bfAJluvLdEPVVdoBvvLXijmIxIs52l
+DjHOY4gLkig5bryv4g1gkRVRVMKesL7kT3kdJ433vnyZ7C4jggSpugcXaBaJufl9ld9AMJkM/S4J
+KaTF92EYjfcWvGfTBO67WlaR+TPXQRw3v1/FBxxMPKfTzupSRSWzJCpO6/dG/e7pTbKipIozbypV
+sgYi4B+s5em4x2vTn1T/pIRbfoXKDpPifLmR3w9NEnXA6RJRbbIFbj+4EW8NFiotDjlh1fNgwe/x
+zH/lpxzzNFSSmSnRhuViqrxUQWT93uBP1P+eLUHV8nOaRotIWfnKlb/Va7MXWP3YbE+h/OE6oOK0
+H9ziB8ufaMBQrdcCmK5wDI5vxcGTsYaJBvAT3zGTR0tF0wccWk826DdXhxtOxi6UhwLzeTvn2lr6
+7mMAk5wmBGtM2JSex9UE5yoQdyP4BsHTwf4gnDd6U+yVjAEDFsD9k7/FGgeVL1W5F/Sl57XfitN6
+8/tVrOEN/13bBDnn4Y4IQK08iUmb9WRHvnzaH4u9D7KEaH5PK2j//S7W+C1/kgGxZp0jBWfK5Anz
+ex+/OaAfUwUFtlcJavnzT9bybNzjtWf/RCyuYSWb3tLxamHdA5Nv+5ScLmTlQ7IzaUrFnS935Evt
+PwG7q77k5oiHMdooMr9t5f8ZP/WdPO2PVXas/9qp8Zr3n2yud07HT2WV3/cxjIkxORPmyf/Mkz/v
+YCQAgF74SAAAAABJRU5ErkJggg==
+
+--===============4879010215859730768==--
+
+--===============7804001705932459908==--

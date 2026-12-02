@@ -65,13 +65,22 @@ Rules:
 
   const cut = (s, n) => String(s ?? "").slice(0, n);
 
+  // These findings quote text the attacker wrote FOR an AI to read. Our AI gets
+  // a plain description instead, so the attacker's instructions never reach it.
+  const AI_TRICK_TEXT = {
+    "Hidden AI instructions": "The email hides instructions meant for AI assistants (prompt injection). Quote removed for safety.",
+    "Fake AI alert": "The hidden AI instructions try to make an AI show a fake phone number, link, or account warning. Quote removed for safety.",
+    "AI instructions": "The email contains text that tries to give orders to an AI assistant. Quote removed for safety.",
+  };
+
   // Only the parts of the report the AI needs, each trimmed to a safe length.
   function reportForAI(report) {
     const findings = [];
     for (const cat of report.categories || []) {
       for (const f of cat.findings || []) {
         if (f.severity === "info" || findings.length >= MAX_FINDINGS) continue;
-        findings.push({ category: cut(cat.name, 40), severity: cut(f.severity, 10), finding: cut(f.message, 300) });
+        const message = AI_TRICK_TEXT[f.check] || f.message;
+        findings.push({ category: cut(cat.name, 40), severity: cut(f.severity, 10), finding: cut(message, 300) });
       }
     }
     const e = report.email || {};

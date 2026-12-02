@@ -8,7 +8,10 @@
 //   "server":            the local server (python3 server.py) on 127.0.0.1.
 //                        Optional, mostly for development.
 
-importScripts("ai.js"); // PhishAI: optional on-device "Ask AI" explanations
+importScripts("ai.js");      // PhishAI: optional on-device "Ask AI" explanations
+importScripts("memory.js");  // SenderMemory: who normally emails you (fingerprints only)
+
+const memory = SenderMemory.create();
 
 const API = "http://127.0.0.1:8765";
 const SERVER_ORIGIN = "http://127.0.0.1:8765/*";
@@ -37,6 +40,33 @@ async function builtinAsk(message) {
   await ensureOffscreen();
   const answer = await chrome.runtime.sendMessage({ target: "offscreen", ...message });
   return answer || { ok: false, error: "The built-in detector didn't answer." };
+}
+
+// One email, built-in detector:
+//   1. prepare: find the sender, read QR codes in the email's pictures
+//   2. look the sender up in memory (if sender memory is on)
+//   3. analyze with that context
+//   4. learn the sender, but only if the result is "Low risk"
+async function builtinAnalyze(raw) {
+  const { memoryEnabled } = await chrome.storage.local.get({ memoryEnabled: true });
+  const context = {};
+  const prep = await builtinAsk({ type: "prepare", raw });
+  if (prep.ok) {
+    if (Array.isArray(prep.qr_codes) && prep.qr_codes.length) context.qr_codes = prep.qr_codes;
+    if (memoryEnabled) {
+      try {
+        const found = await memory.lookup(prep.sender);
+        if (found) context.sender_memory = found;
+      } catch (err) {
+        console.warn("[Phishing Detector] sender memory lookup failed", err);
+      }
+    }
+  }
+  const result = await builtinAsk({ type: "analyze", raw, context: JSON.stringify(context) });
+  if (result.ok && memoryEnabled && prep.ok && result.report?.verdict === "Low risk") {
+    memory.learn(prep.sender).catch(() => {});
+  }
+  return result;
 }
 
 // ---------- optional local server ----------
@@ -91,6 +121,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return;
   }
 
+  if (msg.type === "memory-count") {
+    memory.count().then((count) => sendResponse({ count }), () => sendResponse({ count: 0 }));
+    return true;
+  }
+
+  if (msg.type === "memory-forget") {
+    // Only our popup page may erase memory (never a Gmail page or content script).
+    if (sender.url !== chrome.runtime.getURL("popup.html")) return;
+    memory.forget().then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+    return true;
+  }
+
   if (msg.type === "ai-status") {
     (async () => {
       const { aiEnabled } = await chrome.storage.local.get({ aiEnabled: false });
@@ -124,7 +166,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return;
     }
     getEngine()
-      .then((engine) => (engine === "server" ? serverAnalyze(msg.raw) : builtinAsk({ type: "analyze", raw: msg.raw })))
+      .then((engine) => (engine === "server" ? serverAnalyze(msg.raw) : builtinAnalyze(msg.raw)))
       .then(sendResponse);
     return true;
   }
