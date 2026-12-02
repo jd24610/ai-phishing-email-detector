@@ -68,6 +68,10 @@ class ParsedEmail:
     date: str
     message_id: str
     received_chain: list = field(default_factory=list)  # the servers it passed through
+    # Newsletters and other bulk mail carry this header (an unsubscribe link).
+    # Bulk mail goes through email services, which legitimately use different
+    # reply and bounce addresses, so some checks go easier on it.
+    list_unsubscribe: str = ""
     auth_results: list = field(default_factory=list)    # SPF / DKIM / DMARC results
     text_body: str = ""
     html_body: str = ""
@@ -260,6 +264,7 @@ def parse_email(raw_bytes):
         subject=_header(msg, "Subject"),
         date=_header(msg, "Date"),
         message_id=_header(msg, "Message-ID"),
+        list_unsubscribe=_header(msg, "List-Unsubscribe"),
         received_chain=_all_headers(msg, "Received"),
         auth_results=_all_headers(msg, "Authentication-Results"),
         text_body=text_body,

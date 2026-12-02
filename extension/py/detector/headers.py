@@ -11,6 +11,7 @@ A later "risk scoring" step will weigh all findings together.
 
 import re
 
+from detector.brands import FREE_PROVIDERS
 from detector.findings import Finding
 from detector.suffixes import registrable_domain
 
@@ -109,19 +110,31 @@ def analyze_headers(email):
                 "No DKIM signature. The email isn't digitally signed."))
 
     # --- Do the addresses line up? ---
+    # Newsletters (bulk mail with an unsubscribe header) are sent through email
+    # services, which almost always use their own sending and bounce domains.
+    # So for bulk mail a mismatch is weak evidence. A reply address at a FREE
+    # email provider stays a strong signal either way.
+    bulk = bool(email.list_unsubscribe)
+
     if email.reply_to:
         reply_domain = domain_of(email.reply_to)
         if base_domain(reply_domain) != base_domain(from_domain):
-            findings.append(Finding(
-                "Reply-To", "medium",
-                f"Replies go to '{reply_domain}', not the sender's domain '{from_domain}'. "
-                "Scammers do this so your reply reaches them, not the real company."))
+            if bulk and base_domain(reply_domain) not in FREE_PROVIDERS:
+                findings.append(Finding(
+                    "Reply-To", "low",
+                    f"Replies go to '{reply_domain}', not the sending domain '{from_domain}'. "
+                    "This is normal for newsletters sent through an email service."))
+            else:
+                findings.append(Finding(
+                    "Reply-To", "medium",
+                    f"Replies go to '{reply_domain}', not the sender's domain '{from_domain}'. "
+                    "Scammers do this so your reply reaches them, not the real company."))
 
     if email.return_path:
         bounce_domain = domain_of(email.return_path)
         if base_domain(bounce_domain) != base_domain(from_domain):
             findings.append(Finding(
-                "Return-Path", "low",
+                "Return-Path", "info" if bulk else "low",
                 f"Bounces go to '{bounce_domain}', not '{from_domain}'. "
                 "Often harmless (mailing services do this), but worth noting."))
 

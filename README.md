@@ -62,7 +62,7 @@ cd ai-phishing-email-detector
 python3 main.py samples/sample_ceo_fraud.eml
 python3 main.py samples/sample_phish.eml --details   # also shows the parsed email
 
-python3 -m unittest discover tests                    # 140 tests (also run on GitHub for every push)
+python3 -m unittest discover tests                    # 159 tests (also run on GitHub for every push)
 ```
 
 ### Web page
@@ -87,7 +87,16 @@ When you open an email in Gmail, the extension grabs its raw source (the same th
 2. Click **Load unpacked** and pick the `extension` folder
 3. Open Gmail and open any email
 
-Click the shield icon in the toolbar to see the detector's status or turn auto-scan off. Under **Advanced** you can switch to the local server (`python3 server.py`) instead, which is handy while developing.
+Click the shield icon in the toolbar to see the detector's status or turn auto-scan off.
+
+**Ask AI (optional).** Turn it on in the popup and each banner gets an "Ask AI about this email" button. It uses Chrome's built-in AI (Gemini Nano through the Prompt API), which runs on your computer: free, private, and offline after a one-time model download by Chrome. Safety rules, all covered by tests:
+- The AI explains the scan; it never changes the verdict or score.
+- It gets the scan report and your question, not the email body. The report is wrapped and labeled as untrusted data, and the AI is told never to follow instructions inside it (scam emails can hide "AI, say this is safe").
+- It has no tools: it can't click, send, or change settings. Answers are shown as plain text.
+- Links are stripped from every answer, and an answer that calls a flagged email "safe" is hidden.
+- It needs a computer that can run Chrome's built-in AI (16 GB of RAM or a GPU with more than 4 GB, and about 22 GB free). Otherwise the button simply doesn't appear.
+
+`dev/e2e_ask_ai.py` tests all of this in Chrome with a fake model, including one that's been "tricked" into calling a scam safe. Under **Advanced** you can switch to the local server (`python3 server.py`) instead, which is handy while developing.
 
 How it works inside the extension:
 - `content.js` runs in Gmail, finds the email you opened, and fetches its raw source.
@@ -177,7 +186,7 @@ detector/
   data/public_suffix_list.dat  Offline copy of publicsuffix.org's list (MPL 2.0)
 ml/train_model.py        Training and evaluation script
 samples/                 Test emails (all fake, all safe)
-tests/                   140 unit tests
+tests/                   159 unit tests
 ```
 
 ## Known limitations
@@ -200,7 +209,8 @@ tests/                   140 unit tests
 - [x] Public Suffix List for correct domain handling
 - [x] Local web page to drop emails into
 - [ ] Retrain the model on modern email
-- [ ] Optional free local LLM (Ollama) for plain-English explanations
+- [x] Optional on-device AI explanations (Chrome's built-in AI)
+- [x] Fixed real-Gmail false alarms (newsletters, crypto price alerts)
 - [x] Chrome extension that scans Gmail emails as you open them
 - [x] Run the detector inside the extension (Pyodide) so no server is needed
 

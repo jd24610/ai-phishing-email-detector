@@ -86,6 +86,14 @@ TACTICS = [
      [r"^\s*dear (customer|user|client|member|valued customer|account holder|sir|madam)"]),
 ]
 
+# "Bitcoin" or "gift card" alone isn't a scam: price alerts and store promos
+# mention them all the time (found testing on real Gmail). A money word only
+# counts if the email ASKS for something nearby.
+MONEY_ASK = re.compile(
+    r"\b(send|sent|buy|purchase|get me|pick up|pay|payment|transfer|deposit|invest|"
+    r"wire|scratch|codes?|wallet address|load)\b", re.IGNORECASE)
+ASK_WINDOW = 80  # characters on each side of the money word
+
 COMPILED = [(name, sev, why, [re.compile(p, re.IGNORECASE | re.MULTILINE) for p in pats])
             for name, sev, why, pats in TACTICS]
 
@@ -113,9 +121,13 @@ def analyze_language(email):
     for name, severity, why, patterns in COMPILED:
         phrases = []
         for pattern in patterns:
-            match = pattern.search(text)
-            if match:
+            for match in pattern.finditer(text):
+                if name == "Money request":
+                    around = text[max(0, match.start() - ASK_WINDOW):match.end() + ASK_WINDOW]
+                    if not MONEY_ASK.search(around):
+                        continue  # mentioned, but nothing is being asked for
                 phrases.append(" ".join(match.group(0).split()))
+                break
         if phrases:
             found.add(name)
             quoted = ", ".join(f"'{p}'" for p in phrases[:3])

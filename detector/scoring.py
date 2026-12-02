@@ -80,6 +80,12 @@ def score_findings(by_category):
     if len(serious_categories) >= 2:
         total += AGREEMENT_BONUS
 
+    # A pile of weak (low) signals alone never reaches "Suspicious". It takes at
+    # least one medium or high finding. Real newsletters collect several small,
+    # harmless quirks, and adding them up caused false alarms on real Gmail.
+    if not serious_categories:
+        total = min(total, SUSPICIOUS_AT - 1)
+
     return min(total, 100), category_points
 
 

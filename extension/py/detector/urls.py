@@ -17,7 +17,7 @@ Checks:
 5. Dangerous link types: javascript:, data:, file:
 6. Link shorteners that hide the real destination
 7. Lookalike domains (reuses the sender checks)
-8. Plain http (no encryption)
+8. Plain http (no encryption), counted once per email
 """
 
 import ipaddress
@@ -138,13 +138,6 @@ def check_link(link):
         # 7. Lookalike domains, same checks we use on the sender
         findings += check_domain(host, "Link")
 
-    # 8. No encryption
-    if scheme == "http":
-        findings.append(Finding(
-            "Link", "low",
-            f"Link uses plain http (not encrypted). Weak signal on its own: "
-            f"many phishing sites use https too. Link: {safe}"))
-
     return findings
 
 
@@ -152,8 +145,25 @@ def analyze_urls(email):
     """Takes a ParsedEmail. Returns a list of findings for all its links."""
     findings = []
     links = email.links[:MAX_LINKS]
+    plain_http = []
     for link in links:
         findings += check_link(link)
+        try:
+            if urlsplit(link.url.strip()).scheme.lower() == "http":
+                plain_http.append(link.url.strip())
+        except ValueError:
+            pass
+
+    # 8. No encryption. Reported ONCE per email: newsletters often have dozens of
+    # plain-http tracking links, and counting each one buried normal newsletters
+    # under warnings (found testing on real Gmail).
+    if plain_http:
+        many = f"{len(plain_http)} links use" if len(plain_http) > 1 else "A link uses"
+        findings.append(Finding(
+            "Link", "low",
+            f"{many} plain http (not encrypted). Weak signal on its own: many phishing "
+            f"sites use https too. First one: {defang(plain_http[0])}"))
+
     if len(email.links) > MAX_LINKS:
         findings.append(Finding(
             "Link", "low",

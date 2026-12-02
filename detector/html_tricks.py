@@ -308,7 +308,7 @@ def _form_findings(walker):
     return findings
 
 
-def _hidden_findings(walker):
+def _hidden_findings(walker, bulk=False):
     findings = []
     segments = walker.segments
 
@@ -328,7 +328,9 @@ def _hidden_findings(walker):
         reasons = sorted({h for _, h in hidden_parts})
         sample = _preview(" ".join(t for t, _ in hidden_parts))
         findings.append(Finding(
-            "Hidden text", "medium",
+            # Newsletters often hide preview text and alternate layouts, so for bulk
+            # mail this is a weak signal. Hidden characters INSIDE words stay medium.
+            "Hidden text", "low" if bulk else "medium",
             f"The email has {hidden_chars} characters of text you can't see "
             f"(hidden with {', '.join(reasons[:3])}). Scammers stuff in hidden text to "
             f"make an email look harmless to spam filters. Starts with: '{sample}'"))
@@ -353,4 +355,4 @@ def analyze_html(email):
     except Exception:
         pass  # badly broken HTML: report what we managed to read
 
-    return _form_findings(walker) + _hidden_findings(walker)
+    return _form_findings(walker) + _hidden_findings(walker, bulk=bool(email.list_unsubscribe))

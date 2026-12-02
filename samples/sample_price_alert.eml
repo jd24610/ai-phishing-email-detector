@@ -1,0 +1,22 @@
+Return-Path: <0100018c-bounce@bounces.mailservice.example>
+Authentication-Results: mx.recipient.example; spf=pass
+ smtp.mailfrom=bounces.mailservice.example; dkim=pass
+ header.d=coinexchange.example; dmarc=pass
+ header.from=mail.coinexchange.example
+From: "CoinExchange" <no-reply@mail.coinexchange.example>
+To: joe@recipient.example
+Subject: Price Alert: Bitcoin (BTC) is Up 4.79%
+Date: Wed, 25 Nov 2026 17:26:00 -0500
+Message-ID: <alert-55120@mail.coinexchange.example>
+List-Unsubscribe: <https://www.coinexchange.example/settings/notifications>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Bitcoin (BTC) is up 4.79% in the last 24 hours.
+Current price: $97,412.18
+
+View prices: https://www.coinexchange.example/price/bitcoin
+
+You're getting this because you turned on price alerts. Manage alerts in your=
+ settings.

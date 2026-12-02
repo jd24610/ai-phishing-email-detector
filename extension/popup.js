@@ -49,3 +49,68 @@ server.addEventListener("change", async () => {
   await chrome.storage.local.set({ engine: server.checked ? "server" : "builtin" });
   refresh();
 });
+
+// ---------- Ask AI (Chrome's built-in AI, runs on this computer) ----------
+
+const aiStatus = document.getElementById("aiStatus");
+const aiHelp = document.getElementById("aiHelp");
+const aiDownload = document.getElementById("aiDownload");
+const aiToggleRow = document.getElementById("aiToggleRow");
+const aiToggle = document.getElementById("aiToggle");
+
+function aiShow(text, state, help = "") {
+  aiStatus.textContent = text;
+  aiStatus.className = `pill ${state}`;
+  aiHelp.textContent = help;
+  aiHelp.hidden = !help;
+}
+
+async function refreshAi() {
+  const availability = await PhishAI.availability();
+  const { aiEnabled } = await chrome.storage.local.get({ aiEnabled: false });
+  aiDownload.hidden = true;
+  aiToggleRow.hidden = true;
+
+  if (availability === "available") {
+    aiShow(aiEnabled ? "On" : "Off", aiEnabled ? "up" : "");
+    aiToggle.checked = aiEnabled;
+    aiToggleRow.hidden = false;
+  } else if (availability === "downloadable") {
+    aiShow("Not set up", "", "Chrome needs to download its built-in AI model once. It's free and runs " +
+      "on this computer. It's a large download, so use Wi-Fi.");
+    aiDownload.hidden = false;
+  } else if (availability === "downloading") {
+    aiShow("Downloading...", "", "Chrome is downloading its AI model. You can close this and keep using Gmail.");
+    aiDownload.hidden = false;
+    aiDownload.textContent = "Show progress";
+  } else {
+    aiShow("Not available", "down", "This computer can't run Chrome's built-in AI. It needs a recent " +
+      "Chrome, about 22 GB of free space, and 16 GB of memory or a graphics card with more than 4 GB. " +
+      "Everything else still works.");
+  }
+}
+
+aiDownload.addEventListener("click", async () => {
+  // Starting the download needs a click, which is why it lives here in the popup.
+  aiDownload.disabled = true;
+  aiShow("Downloading...", "");
+  try {
+    await PhishAI.download((loaded) => {
+      aiShow(`Downloading ${Math.round((loaded || 0) * 100)}%`, "");
+    });
+    await chrome.storage.local.set({ aiEnabled: true });
+  } catch {
+    aiShow("Download failed", "down", "Chrome couldn't download the AI model. Check your connection and try again.");
+    aiDownload.disabled = false;
+    return;
+  }
+  aiDownload.disabled = false;
+  refreshAi();
+});
+
+aiToggle.addEventListener("change", async () => {
+  await chrome.storage.local.set({ aiEnabled: aiToggle.checked });
+  refreshAi();
+});
+
+refreshAi();

@@ -18,6 +18,19 @@
     <input id="auto" type="checkbox">
   </label>
 
+  <section class="ai">
+    <div class="row">
+      <span>Ask AI <small>(on this computer)</small></span>
+      <span id="aiStatus" class="pill">Checking...</span>
+    </div>
+    <p id="aiHelp" class="help" hidden></p>
+    <button id="aiDownload" class="btn" hidden>Download AI model (one time)</button>
+    <label id="aiToggleRow" class="row toggle" hidden>
+      <span>Show "Ask AI" in banners</span>
+      <input id="aiToggle" type="checkbox">
+    </label>
+  </section>
+
   <details>
     <summary>Advanced</summary>
     <label class="row toggle">
@@ -27,6 +40,7 @@
   </details>
 
   <p class="foot">Everything runs on this computer. Emails are never sent online.</p>
+  <script src="ai.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

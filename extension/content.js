@@ -10,11 +10,16 @@
 // - The raw email goes to our background worker, which checks it with the
 //   built-in detector (or, if you chose it, the server on 127.0.0.1).
 //   It never goes anywhere else.
+// - "Ask AI" (optional) sends only the scan REPORT and your question to
+//   Chrome's built-in AI on this computer. Its answers are plain text too.
 
 (() => {
   const results = new Map();   // message ID -> report (so we don't re-scan)
   const inFlight = new Set();  // message IDs being scanned right now
   let autoScan = true;
+  let aiReady = false;         // Ask AI turned on AND the computer can run it
+  const asked = new WeakMap(); // report -> how many questions asked
+  const MAX_QUESTIONS = 10;
 
   // Tell the extension Gmail is open, so the built-in detector can start
   // loading before the first email is opened.
@@ -31,7 +36,24 @@
       autoScan = changes.autoScan.newValue;
       if (autoScan) scheduleScan();
     }
+    if (changes.aiEnabled) refreshAi();
   });
+
+  // Is "Ask AI" on, and can this computer run Chrome's built-in AI?
+  function refreshAi() {
+    chrome.runtime.sendMessage({ type: "ai-status" }, (res) => {
+      const ready = Boolean(res && res.enabled && res.availability === "available");
+      if (ready === aiReady) return;
+      aiReady = ready;
+      // Redraw banners already on screen so the button appears or disappears.
+      for (const { el, id } of PhishGmail.openMessages()) {
+        if (results.has(id) && el.querySelector("phish-detector-banner")) {
+          showBanner(el, renderReport(results.get(id)));
+        }
+      }
+    });
+  }
+  refreshAi();
 
   // ---------- watching Gmail ----------
 
@@ -177,8 +199,84 @@
       }
       more.append(ul);
     }
-    box.append(more, el("p", "Checked on your computer. This email was not sent anywhere.", "foot"));
+    box.append(more);
+    if (aiReady) box.append(renderAsk(r));
+    box.append(el("p", "Checked on your computer. This email was not sent anywhere.", "foot"));
     return box;
+  }
+
+  // ---------- Ask AI ----------
+
+  function renderAsk(report) {
+    const wrap = el("div", undefined, "ai");
+    const open = el("button", undefined, "askbtn");
+    open.type = "button";
+    const sparkle = el("span", "✨ ");
+    sparkle.setAttribute("aria-hidden", "true"); // decorative: screen readers skip it
+    open.append(sparkle, "Ask AI about this email");
+    const panel = el("div", undefined, "aipanel");
+    panel.hidden = true;
+    open.addEventListener("click", () => { panel.hidden = false; open.hidden = true; input.focus(); });
+
+    const chips = el("div", undefined, "chips");
+    const suggestions = report.verdict === "Low risk"
+      ? ["Is there anything to watch out for?", "Explain this result simply"]
+      : ["Why was this flagged?", "What should I do?", "Explain it simply"];
+    for (const q of suggestions) {
+      const chip = el("button", q, "chip");
+      chip.type = "button";
+      chip.addEventListener("click", () => send(q));
+      chips.append(chip);
+    }
+
+    const form = el("form", undefined, "askform");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 300;
+    input.placeholder = "Ask about this scan...";
+    input.setAttribute("aria-label", "Your question about this scan");
+    const go = el("button", "Ask", "go");
+    go.type = "submit";
+    form.append(input, go);
+    form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+
+    const log = el("div", undefined, "log");
+    panel.append(chips, form, log,
+      el("p", "The AI runs on this computer and only sees the scan results. It explains them, " +
+              "can be wrong, and never changes the verdict.", "ainote"));
+    wrap.append(open, panel);
+
+    async function send(question) {
+      question = (question || "").trim();
+      if (!question) return;
+      const count = asked.get(report) || 0;
+      if (count >= MAX_QUESTIONS) {
+        log.append(el("p", "That's the limit for this email.", "aierr"));
+        return;
+      }
+      asked.set(report, count + 1);
+      input.value = "";
+      setBusy(true);
+      log.append(el("p", question, "q"));
+      const thinking = el("p", "Thinking...", "a pending");
+      log.append(thinking);
+      try {
+        const res = await chrome.runtime.sendMessage({ type: "ask", report, question });
+        thinking.className = res && res.ok ? "a" : "aierr";
+        thinking.textContent = res && res.ok ? res.answer : (res?.error || "Something went wrong.");
+      } catch {
+        thinking.className = "aierr";
+        thinking.textContent = "Something went wrong.";
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function setBusy(busy) {
+      for (const b of wrap.querySelectorAll("button")) b.disabled = busy;
+      input.disabled = busy;
+    }
+    return wrap;
   }
 
   const BANNER_CSS = `
@@ -206,6 +304,24 @@
     .sev.high { background: #f9d6d6; color: #c62828; } .sev.medium { background: #fbe5bf; color: #8a5200; }
     .sev.info { background: #e3ebfb; color: #2f5bd3; }
     .foot { margin: 8px 0 0; font-size: 12px; color: #5d6878; }
+    .ai { margin-top: 10px; }
+    .askbtn, .go, .chip { font: 13px Roboto, Arial, sans-serif; cursor: pointer; border-radius: 16px; }
+    .askbtn { border: 1px solid #2f5bd3; background: #fff; color: #2f5bd3; padding: 5px 12px; }
+    .aipanel { margin-top: 8px; padding: 10px; background: rgba(255,255,255,.75); border-radius: 8px;
+               border: 1px solid rgba(0,0,0,.08); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip { border: 1px solid #cfd6e4; background: #fff; color: #1c2430; padding: 3px 10px; }
+    .askform { display: flex; gap: 6px; }
+    .askform input { flex: 1; font: 13px Roboto, Arial, sans-serif; padding: 6px 10px;
+                     border: 1px solid #cfd6e4; border-radius: 16px; }
+    .go { border: 0; background: #2f5bd3; color: #fff; padding: 5px 14px; }
+    button:disabled, input:disabled { opacity: .6; cursor: default; }
+    .log p { margin: 8px 0 0; white-space: pre-wrap; }
+    .q { font-weight: 600; }
+    .a { padding: 6px 10px; background: #f1f3f7; border-radius: 8px; }
+    .pending { color: #5d6878; font-style: italic; }
+    .aierr { padding: 6px 10px; background: #fff4e0; border-radius: 8px; color: #8a5200; }
+    .ainote { margin: 8px 0 0; font-size: 11.5px; color: #5d6878; }
     .close { border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer;
              color: #5d6878; padding: 0 2px; }
   `;

@@ -8,6 +8,8 @@
 //   "server":            the local server (python3 server.py) on 127.0.0.1.
 //                        Optional, mostly for development.
 
+importScripts("ai.js"); // PhishAI: optional on-device "Ask AI" explanations
+
 const API = "http://127.0.0.1:8765";
 const SERVER_ORIGIN = "http://127.0.0.1:8765/*";
 const MAX_EMAIL_SIZE = 10 * 1024 * 1024;
@@ -87,6 +89,31 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     // first email is fast.
     getEngine().then((engine) => engine === "builtin" && ensureOffscreen());
     return;
+  }
+
+  if (msg.type === "ai-status") {
+    (async () => {
+      const { aiEnabled } = await chrome.storage.local.get({ aiEnabled: false });
+      return { enabled: aiEnabled, availability: await PhishAI.availability() };
+    })().then(sendResponse);
+    return true;
+  }
+
+  if (msg.type === "ask") {
+    // Questions about a scan must come from a Gmail tab, with a sane question
+    // and a report that looks like one of ours.
+    if (!sender.url || !sender.url.startsWith("https://mail.google.com/")) return;
+    const q = typeof msg.question === "string" ? msg.question.trim() : "";
+    const r = msg.report;
+    if (!q || q.length > PhishAI.MAX_QUESTION || !r || typeof r !== "object"
+        || typeof r.verdict !== "string" || !Array.isArray(r.categories)) {
+      sendResponse({ ok: false, error: "That question couldn't be sent." });
+      return;
+    }
+    chrome.storage.local.get({ aiEnabled: false }).then(({ aiEnabled }) =>
+      aiEnabled ? PhishAI.ask(r, q) : { ok: false, error: "Ask AI is turned off." }
+    ).then(sendResponse);
+    return true;
   }
 
   if (msg.type === "analyze") {

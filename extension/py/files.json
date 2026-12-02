@@ -21,15 +21,15 @@
  },
  {
   "path": "detector/headers.py",
-  "sha256": "e619358241de6bfc87fbd364ea47e29a4d9d946f8b7a3a651f0c2a8b56d5b753"
+  "sha256": "446389e9ee96875343de7a88d4b9a49bbe6ea249272340c7d116f7b9bdbff939"
  },
  {
   "path": "detector/html_tricks.py",
-  "sha256": "b819ed8df6f04458c77c9fbc6d7cfb82d3a6cdef7883f92d8720f23cef969d26"
+  "sha256": "cd4080cd8f4bb71536b087728db32e00f1b5b9f40e8cf4ded23e077bb9f88ea4"
  },
  {
   "path": "detector/language.py",
-  "sha256": "a95471b2406459e65c318bd2d970c554ebf0500eb74b6b07771562be59f8c585"
+  "sha256": "f044f859c42c74ce9b931a45c70fdfe4bcc733195d8c3d7f1889ae7fcd7aa8c4"
  },
  {
   "path": "detector/ml.py",
@@ -41,7 +41,7 @@
  },
  {
   "path": "detector/parser.py",
-  "sha256": "c5e315f846738cd911ddc7ad1edb8a55c72d72cc9efe703054ecce12b608da97"
+  "sha256": "874d74f8d338a8437f807a20408cd4140b0aecb823bf66f0d39c55b367369e9d"
  },
  {
   "path": "detector/report.py",
@@ -49,7 +49,7 @@
  },
  {
   "path": "detector/scoring.py",
-  "sha256": "ee6df988b8c8e6b5afee87230bc7b9b30b391b98c0ad4721befc45dfe3d1ff37"
+  "sha256": "9077c5016f9ad33426258f974233ac5aad8baee0fa5a7c54064979925147a467"
  },
  {
   "path": "detector/sender.py",
@@ -61,6 +61,6 @@
  },
  {
   "path": "detector/urls.py",
-  "sha256": "c52b66531e9a822b96872dcc5c5b13af97089e7254958cd899c9af0530ba0361"
+  "sha256": "b99cc17148c7193743a867123795e0dc0caf93994ae4bb0799e81e0a2346d90b"
  }
 ]

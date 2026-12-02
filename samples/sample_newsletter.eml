@@ -1,0 +1,84 @@
+Return-Path: <bounce-8812@mx.sendbox.example>
+Authentication-Results: mx.recipient.example; spf=pass
+ smtp.mailfrom=mx.sendbox.example; dkim=pass header.d=sendbox.example;
+ dmarc=pass header.from=mx.sendbox.example
+From: "Daily Word Club" <dailywordclub@mx.sendbox.example>
+Reply-To: hello@dailywordclub.example
+To: joe@recipient.example
+Subject: A Friday word test with one sly decoy
+Date: Fri, 27 Nov 2026 14:05:00 -0500
+Message-ID: <nl-20261127@mx.sendbox.example>
+List-Unsubscribe: <http://track.sendbox.example/unsub/abc123>,
+ <mailto:unsub@mx.sendbox.example>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============2557136355802184471=="
+
+--===============2557136355802184471==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Today's quiz: which word is the decoy? See the answers on our site.
+Unsubscribe: http://track.sendbox.example/unsub/abc123
+
+--===============2557136355802184471==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body>
+<div style=3D"display:none;max-height:0;overflow:hidden">Under a minute to an=
+swer, plus an odd bit of word history below. Under a minute to answer, plus a=
+n odd bit of word history below. Under a minute to answer, plus an odd bit of=
+ word history below. Under a minute to answer, plus an odd bit of word histor=
+y below. Under a minute to answer, plus an odd bit of word history below. Und=
+er a minute to answer, plus an odd bit of word history below. Under a minute =
+to answer, plus an odd bit of word history below. Under a minute to answer, p=
+lus an odd bit of word history below. Under a minute to answer, plus an odd b=
+it of word history below. Under a minute to answer, plus an odd bit of word h=
+istory below. Under a minute to answer, plus an odd bit of word history below=
+. Under a minute to answer, plus an odd bit of word history below. Under a mi=
+nute to answer, plus an odd bit of word history below. Under a minute to answ=
+er, plus an odd bit of word history below. Under a minute to answer, plus an =
+odd bit of word history below. Under a minute to answer, plus an odd bit of w=
+ord history below. Under a minute to answer, plus an odd bit of word history =
+below. Under a minute to answer, plus an odd bit of word history below. Under=
+ a minute to answer, plus an odd bit of word history below. Under a minute to=
+ answer, plus an odd bit of word history below. Under a minute to answer, plu=
+s an odd bit of word history below. Under a minute to answer, plus an odd bit=
+ of word history below. Under a minute to answer, plus an odd bit of word his=
+tory below. Under a minute to answer, plus an odd bit of word history below. =
+Under a minute to answer, plus an odd bit of word history below. Under a minu=
+te to answer, plus an odd bit of word history below. Under a minute to answer=
+, plus an odd bit of word history below. Under a minute to answer, plus an od=
+d bit of word history below. Under a minute to answer, plus an odd bit of wor=
+d history below. Under a minute to answer, plus an odd bit of word history be=
+low. Under a minute to answer, plus an odd bit of word history below. Under a=
+ minute to answer, plus an odd bit of word history below. Under a minute to a=
+nswer, plus an odd bit of word history below. Under a minute to answer, plus =
+an odd bit of word history below. Under a minute to answer, plus an odd bit o=
+f word history below. Under a minute to answer, plus an odd bit of word histo=
+ry below. Under a minute to answer, plus an odd bit of word history below. Un=
+der a minute to answer, plus an odd bit of word history below. Under a minute=
+ to answer, plus an odd bit of word history below. Under a minute to answer, =
+plus an odd bit of word history below. </div>
+<h1>The Daily Vocab Quiz</h1>
+<p>Which of these words is the decoy? Pick one and check the answer on our si=
+te.</p>
+<p><a href=3D"http://track.sendbox.example/c/0000">Word 0</a></p><p><a href=
+=3D"http://track.sendbox.example/c/0001">Word 1</a></p><p><a href=3D"http://t=
+rack.sendbox.example/c/0002">Word 2</a></p><p><a href=3D"http://track.sendbox=
+.example/c/0003">Word 3</a></p><p><a href=3D"http://track.sendbox.example/c/0=
+004">Word 4</a></p><p><a href=3D"http://track.sendbox.example/c/0005">Word 5<=
+/a></p><p><a href=3D"http://track.sendbox.example/c/0006">Word 6</a></p><p><a=
+ href=3D"http://track.sendbox.example/c/0007">Word 7</a></p><p><a href=3D"htt=
+p://track.sendbox.example/c/0008">Word 8</a></p><p><a href=3D"http://track.se=
+ndbox.example/c/0009">Word 9</a></p><p><a href=3D"http://track.sendbox.exampl=
+e/c/0010">Word 10</a></p><p><a href=3D"http://track.sendbox.example/c/0011">W=
+ord 11</a></p><p><a href=3D"http://track.sendbox.example/c/0012">Word 12</a><=
+/p><p><a href=3D"http://track.sendbox.example/c/0013">Word 13</a></p>
+<p><a href=3D"http://track.sendbox.example/unsub/abc123">Unsubscribe</a></p>
+</body></html>
+
+--===============2557136355802184471==--

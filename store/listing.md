@@ -36,6 +36,9 @@ It looks at the things scammers rely on:
 - Hidden HTML tricks: login forms built into the email and invisible text
 - Wording: gift card requests, "keep this between us," fake urgency, threats, and requests for passwords
 
+ASK AI (OPTIONAL)
+Want it explained? Turn on Ask AI and ask questions like "Why was this flagged?" or "What should I do?". It uses Chrome's built-in AI, which runs on your own computer, so it's free and private. It only explains the scan and never changes the verdict. Needs a computer that can run Chrome's built-in AI.
+
 Each check reports what it found, and a scoring step combines them into one verdict. It says "likely phishing," not "confirmed," because no tool is perfect. You'll always see the reasons, so you can decide for yourself.
 
 PRIVATE BY DESIGN
@@ -58,7 +61,7 @@ Warn Gmail users about likely phishing emails by checking each email they open, 
 Needed to find the email the user has opened, read its raw source (the same content as Gmail's "Show original"), and show the warning banner above it. The extension runs on no other sites.
 
 **storage**
-Saves two settings: whether automatic scanning is on, and whether the built-in detector or the optional local server is used. No email content is stored.
+Saves three settings: whether automatic scanning is on, whether the built-in detector or the optional local server is used, and whether the optional Ask AI feature is on. No email content is stored.
 
 **offscreen**
 The phishing detector is Python code compiled to WebAssembly (Pyodide), bundled with the extension. Manifest V3 service workers can't run it, so it runs in a Web Worker inside an offscreen document. This keeps the work off the Gmail page so Gmail stays fast.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Phishing Email Detector",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Scans the Gmail messages you open for phishing. The detector runs inside Chrome, so emails never leave your computer.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl/epWFX62DqEv6QmeV1a0eREhssvaZEn/N5MpoKhZL2hizOfOIxJVWLKdHNebSSavYJ0iC5yyLPWzYYkenMp3UjHgAMW2xeBIKqs62zGvSVvhYtE7JYNeTMdfgHgC5T/H9XIGeuSsoy01FjSZ0SViVxcMdZlOivVE+6G+fJKffp3tIPdRaKdSk95a5Ha6zw+oahxuhQakSHdLUvuOuviW137LstCJj7nTaTPtdiW2Er6ixpwCW4t6+Ndpll9BexNZyMNHkrJZxlxhWwc0G8hhH1B0a+H1b8XK9RxgF/Re3nj9PxwLZnzRjuSL/JhyK6rit5zI6hcai188n6fkPTeXwIDAQAB",
   "permissions": [

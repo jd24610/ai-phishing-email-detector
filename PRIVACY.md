@@ -1,6 +1,6 @@
 # Privacy Policy: Phishing Email Detector
 
-Effective: November 27, 2026
+Effective: December 1, 2026
 
 This policy covers the Phishing Email Detector Chrome extension and the open-source project it comes from (https://github.com/jd24610/ai-phishing-email-detector).
 
@@ -23,14 +23,24 @@ Nowhere. The detector runs inside your browser, using code that ships with the e
 
 There is one optional exception that you have to turn on yourself. Under **Advanced**, you can switch to "local server" mode. That sends the email to a program running on your own computer at `127.0.0.1` (it never leaves your machine). Chrome asks for your permission before this mode can be used.
 
+## Ask AI (optional, off by default)
+
+If you turn on **Ask AI**, you can ask questions about a scan, like "Why was this flagged?". The answers come from Chrome's built-in AI model (Gemini Nano), which runs on your own computer.
+
+- What the AI sees: the scan results (the verdict, the score, and the list of findings), the sender's name and address, the subject line, and your question. It does not get the full email.
+- Where it goes: nowhere. The model runs inside Chrome on your computer. The extension doesn't send any of this over the internet.
+- The model download: the first time you turn Ask AI on, Chrome itself downloads its AI model from Google. That download is Chrome's, and the extension doesn't send any of your email data with it.
+- The AI only explains. It can't change the verdict, and it can't click, send, or change anything.
+
 ## What the extension stores
 
-The extension saves two settings in Chrome's local extension storage:
+The extension saves three settings in Chrome's local extension storage:
 
 - whether automatic scanning is on or off
 - whether you use the built-in detector or the optional local server
+- whether Ask AI is turned on
 
-It doesn't store your emails, the results of scans, or any personal information. Scan results are kept in memory only while the Gmail tab is open, so the same email isn't checked twice.
+It doesn't store your emails, the results of scans, your questions, the AI's answers, or any personal information. Scan results are kept in memory only while the Gmail tab is open, so the same email isn't checked twice.
 
 ## What the extension does not do
 
@@ -45,7 +55,7 @@ It doesn't store your emails, the results of scans, or any personal information.
 | Permission | Why |
 |---|---|
 | Access to `mail.google.com` | To read the email you open and show the warning banner |
-| `storage` | To remember your two settings |
+| `storage` | To remember your three settings |
 | `offscreen` | To run the built-in detector in a background page, so Gmail doesn't slow down |
 | Optional access to `127.0.0.1:8765` | Only if you turn on local server mode |
 
